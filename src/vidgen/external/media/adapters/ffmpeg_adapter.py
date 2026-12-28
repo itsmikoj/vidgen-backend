@@ -119,6 +119,6 @@ class FfmpegAdapter(MediaPort):
         subs = Path(subtitles_path)
         _run([
             "ffmpeg", "-v", "error", "-y", "-i", source, "-vf", f"subtitles={subs.name}",
-            "-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-b:v", f"{video_kbps}k",
+            "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-b:v", f"{video_kbps}k",
             "-c:a", "copy", "-movflags", "+faststart", str(Path(output).resolve()),
         ], "burn subtitles", cwd=str(subs.parent))
