@@ -2,6 +2,7 @@ from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
 from vidgen.core import events
+from vidgen.external.storage import storage_client
 from vidgen.modules.projects import repository
 from vidgen.modules.projects.models import Project
 from vidgen.modules.projects.schemas import ProjectCreate, ProjectUpdate, SubtitleStyle
@@ -43,6 +44,7 @@ def delete_project(session: Session, user_id: str, project_id: str) -> None:
     events.publish(events.PROJECT_DELETED, session=session, project_id=project.id)
     repository.delete(session, project)
     session.commit()
+    storage_client.delete_prefix(project.id)
 
 
 def get_subtitle_style(session: Session, project_id: str) -> SubtitleStyle:

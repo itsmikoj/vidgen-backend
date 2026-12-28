@@ -16,7 +16,9 @@ MIGRATIONS_DIR = Path(__file__).resolve().parents[1] / "migrations"
 class PostgresAdapter(DatabasePort):
     def __init__(self, database_url: str) -> None:
         self._database_url = database_url
-        self._engine = create_engine(database_url, pool_pre_ping=True)
+        self._engine = create_engine(
+            database_url, pool_pre_ping=True, pool_size=20, max_overflow=30
+        )
         self._session_factory = sessionmaker(bind=self._engine, expire_on_commit=False)
 
     def get_session(self) -> Iterator[Session]:

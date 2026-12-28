@@ -18,6 +18,8 @@ class Project(Base):
     subtitle_style: Mapped[str | None] = mapped_column(String, nullable=True)
     output_format: Mapped[str] = mapped_column(String, default="high")
 
+    joined_cache_fingerprint: Mapped[str | None] = mapped_column(String, nullable=True)
+
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
     )
