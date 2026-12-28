@@ -5,7 +5,6 @@ from vidgen.core.jobs import JobStatus
 from vidgen.external.database.database_client import create_session
 from vidgen.external.storage import storage_client
 from vidgen.external.video_editor import video_editor_client
-from vidgen.modules.clips.constants import ClipStatus
 from vidgen.modules.clips.repositories import clip_edit_request_repository, clip_repository
 from vidgen.modules.clips.services.clip_registration_service import (
     next_option_number,
@@ -48,8 +47,7 @@ def run_ai_edit_job(request_id: str) -> None:
         result_clip = register_clip_record(
             session, source_clip.project_id, source_clip.block_number, option_number, result_key
         )
-        if result_clip.status == ClipStatus.VALID:
-            select_option(session, source_clip.project_id, source_clip.block_number, result_clip.id)
+        select_option(session, source_clip.project_id, source_clip.block_number, result_clip.id)
 
         edit_request.status, edit_request.result_clip_id = JobStatus.DONE, result_clip.id
         session.commit()

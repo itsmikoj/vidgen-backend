@@ -1,14 +1,11 @@
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
-from vidgen.external.media import media_client
 from vidgen.external.storage import storage_client
-from vidgen.modules.clips.constants import ClipStatus
 from vidgen.modules.clips.models import Clip
 from vidgen.modules.clips.repositories import clip_repository
 from vidgen.modules.clips.schemas import ClipCreate
 from vidgen.modules.clips.services import transcript_service
-from vidgen.modules.clips.utils.clip_validation import validate_clip
 from vidgen.modules.clips.utils.storage_keys import belongs_to_project, build_storage_key
 from vidgen.modules.projects import service as projects_service
 
@@ -21,20 +18,6 @@ def generate_upload_url(
     storage_key = build_storage_key(project_id, block_number, option_number, filename)
     upload_url = storage_client.generate_upload_url(storage_key, content_type="video/mp4")
     return upload_url, storage_key
-
-
-def _apply_validation(clip: Clip) -> None:
-    readable_path = storage_client.resolve_readable_path(clip.storage_key)
-    try:
-        duration, reasons = validate_clip(readable_path)
-    except (media_client.MediaError, ValueError) as error:
-        clip.duration_s = None
-        clip.status, clip.invalid_reasons = ClipStatus.INVALID, str(error)
-        return
-
-    clip.duration_s = duration
-    clip.status = ClipStatus.INVALID if reasons else ClipStatus.VALID
-    clip.invalid_reasons = "; ".join(reasons) if reasons else None
 
 
 def _keep_single_selection(session: Session, clip: Clip, is_new: bool) -> None:
@@ -64,13 +47,11 @@ def register_clip_record(
     else:
         clip.storage_key = storage_key
         clip.trim_start_s = clip.trim_end_s = None
+        clip.duration_s = None  # belonged to the file this option just replaced
         transcript_service.clear_clip_transcript(clip)
-    _apply_validation(clip)
     _keep_single_selection(session, clip, is_new)
 
     session.commit()
-    # Parallel imports of one block can each see only their own clip; once committed, the last
-    # one sees them all and leaves a single selected option.
     _keep_single_selection(session, clip, is_new=False)
     session.commit()
     return clip

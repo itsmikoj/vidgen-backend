@@ -75,4 +75,3 @@ def delete_project_data(session: Session, project_id: str) -> None:
     clip_edit_request_repository.delete_by_clip_ids(session, [clip.id for clip in clips])
     for clip in clips:
         clip_repository.delete(session, clip)
-        storage_client.delete(clip.storage_key)
