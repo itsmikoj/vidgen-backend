@@ -15,14 +15,10 @@ class Settings(BaseSettings):
 
     frontend_origin: str = "http://localhost:3000"
 
-    storage_provider: str = "local_disk"
-
     r2_endpoint_url: str = ""
     r2_access_key_id: str = ""
     r2_secret_access_key: str = ""
     r2_bucket_name: str = ""
-
-    local_storage_path: str = "./.local-storage"
 
     redis_url: str = "redis://localhost:6379/0"
 

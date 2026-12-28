@@ -1,6 +1,7 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
+from anyio import to_thread
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -13,9 +14,9 @@ from vidgen.modules.video.router import router as video_router
 
 settings = get_settings()
 
-
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    to_thread.current_default_thread_limiter().total_tokens = 50
     migrate()
     yield
 
@@ -33,11 +34,6 @@ app.include_router(auth_router)
 app.include_router(projects_router)
 app.include_router(clips_router)
 app.include_router(video_router)
-
-if settings.storage_provider == "local_disk":
-    from vidgen.external.storage.local_dev_router import router as local_storage_router
-
-    app.include_router(local_storage_router)
 
 
 @app.get("/health")
