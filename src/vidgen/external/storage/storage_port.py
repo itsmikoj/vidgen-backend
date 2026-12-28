@@ -15,7 +15,15 @@ class StoragePort(ABC):
         ...
 
     @abstractmethod
+    def download(self, key: str, destination_path: str) -> None:
+        ...
+
+    @abstractmethod
     def delete(self, key: str) -> None:
+        ...
+
+    @abstractmethod
+    def delete_prefix(self, prefix: str) -> None:
         ...
 
     @abstractmethod
