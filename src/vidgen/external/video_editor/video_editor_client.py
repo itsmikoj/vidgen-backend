@@ -1,6 +1,6 @@
 from vidgen.core.config import get_settings
 from vidgen.external.video_editor.adapters.gflow_adapter import GflowAdapter
-from vidgen.external.video_editor.video_editor_port import VideoEditorPort
+from vidgen.external.video_editor.video_editor_port import ClipSource, VideoEditorPort
 
 
 def _build_adapter() -> VideoEditorPort:
@@ -15,5 +15,5 @@ def _build_adapter() -> VideoEditorPort:
 _adapter = _build_adapter()
 
 
-def edit_video(source_path: str, prompt: str, output_dir: str) -> str:
-    return _adapter.edit_video(source_path, prompt, output_dir)
+def edit_video(source: ClipSource, prompt: str, output_dir: str) -> str:
+    return _adapter.edit_video(source, prompt, output_dir)

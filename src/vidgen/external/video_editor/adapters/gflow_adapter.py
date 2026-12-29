@@ -4,7 +4,7 @@ import subprocess
 from datetime import datetime
 from pathlib import Path
 
-from vidgen.external.video_editor.video_editor_port import VideoEditorPort
+from vidgen.external.video_editor.video_editor_port import ClipSource, VideoEditorPort
 
 TIMEOUT_S = 1700
 
@@ -14,7 +14,8 @@ class GflowAdapter(VideoEditorPort):
         self._gflow_bin = gflow_bin
         self._debug_output_dir = debug_output_dir
 
-    def edit_video(self, source_path: str, prompt: str, output_dir: str) -> str:
+    def edit_video(self, source: ClipSource, prompt: str, output_dir: str) -> str:
+        source_path = source.local_path()
         output_path = str(Path(output_dir) / "result.mp4")
         env = {**os.environ, "GFLOW_CLI_BROWSER_VISIBILITY": "headed"}
         result = subprocess.run(
